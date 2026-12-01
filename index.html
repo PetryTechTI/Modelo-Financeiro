@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo Financeiro — Cardápio 3D & NFC</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f4f6f9; --card:#ffffff; --ink:#15202b; --muted:#6b7a8c; --line:#e2e8f0;
+  --navy:#0f2744; --navy2:#1b3f6b; --blue:#0b5fff; --bluebg:#eef4ff;
+  --green:#127a3d; --greenbg:#eaf7f0; --red:#b42318; --redbg:#fdecea;
+  --amber:#8a5a00; --amberbg:#fff7e6; --line2:#c9d4e2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 18px 60px}
+.topbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;
+  background:linear-gradient(100deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 10px 24px rgba(15,39,68,.18)}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:46px;height:46px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;letter-spacing:.5px}
+.topbar h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.2px}
+.topbar .sub{margin:2px 0 0;font-size:12.5px;color:#c9d9ef}
+.scen{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#c9d9ef}
+.seg{display:flex;background:rgba(255,255,255,.12);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:#dce8f8;padding:7px 13px;border-radius:7px;font:inherit;font-size:12.5px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--navy);font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:16px 0 18px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;font:inherit;font-size:13.5px;color:var(--muted);padding:9px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button:hover{color:var(--navy)}
+.tabs button.on{color:var(--navy);font-weight:600;border-bottom-color:var(--navy)}
+.page{display:none}
+.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,32,54,.04)}
+.card h2{margin:0 0 3px;font-size:15.5px;letter-spacing:-.2px}
+.card h3{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+.card p.note{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.btn{border:1px solid var(--line2);background:#fff;color:var(--navy);border-radius:8px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+.btn:hover{background:#f3f7fd;border-color:#9fb4cf}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.primary:hover{background:var(--navy2)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:#f7f9fc;color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--line2)}
+th:first-child,td:first-child{text-align:left}
+tbody tr:hover{background:#fafcff}
+tbody tr.hl{background:var(--bluebg)}
+td.num{font-variant-numeric:tabular-nums}
+.pos{color:var(--green)} .neg{color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;box-shadow:0 1px 2px rgba(16,32,54,.04)}
+.kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.kpi .val{font-size:22px;font-weight:700;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.kpi .foot{font-size:11.5px;color:var(--muted);margin-top:3px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.chartbox{position:relative;height:250px}
+.chartbox.tall{height:290px}
+.legendbar{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legendbar i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px}
+.pgroup{border:1px solid var(--line);border-radius:10px;padding:12px 13px;background:#fcfdff}
+.pgroup h3{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--navy)}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dashed #e8edf4}
+.prow:last-child{border-bottom:0}
+.prow label{font-size:12.5px;color:#37455a}
+.prow .hint{display:block;font-size:11px;color:var(--muted)}
+input.in{width:118px;text-align:right;border:1px solid #b9c9df;background:var(--bluebg);color:var(--blue);
+  border-radius:7px;padding:5px 8px;font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums}
+input.in:focus{outline:2px solid #9dc0ff;outline-offset:1px}
+input.in.pct{width:86px}
+input.in.plain{background:#fff;color:var(--ink);border-color:var(--line2)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.4px;border-radius:5px;padding:2px 6px;vertical-align:middle}
+.tag.in{background:var(--bluebg);color:var(--blue)} .tag.calc{background:#eef1f5;color:#44546a}
+.tag.link{background:var(--greenbg);color:var(--green)}
+.callout{border-left:3px solid var(--navy);background:#f7fafd;border-radius:0 8px 8px 0;padding:10px 14px;font-size:13px;margin:10px 0}
+.callout.warn{border-left-color:#d08700;background:var(--amberbg)}
+.callout.ok{border-left-color:var(--green);background:var(--greenbg)}
+.callout h4{margin:0 0 4px;font-size:13px}
+.callout ul{margin:6px 0 0;padding-left:18px} .callout li{margin:3px 0}
+.mini{font-size:12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.scroll{overflow-x:auto}
+/* ---- OPERAÇÃO (dados reais) ---- */
+.hidden{display:none}
+input.txt,select.sel,textarea.txt{border:1px solid #b9c9df;background:#fff;color:var(--ink);border-radius:7px;padding:5px 8px;font:inherit;font-size:12.5px;width:100%}
+input.txt:focus,select.sel:focus{outline:2px solid #9dc0ff;outline-offset:1px}
+input.txt.num,input.num{text-align:right;font-variant-numeric:tabular-nums}
+select.sel{min-width:112px}
+.frow{display:flex;flex-direction:column;gap:3px}
+.frow label{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.fgrid .btn{height:31px}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;border-radius:20px;padding:2px 8px;white-space:nowrap}
+.pill.onb{background:var(--amberbg);color:var(--amber)}
+.pill.act{background:var(--greenbg);color:var(--green)}
+.pill.bad{background:var(--redbg);color:var(--red)}
+.pill.off{background:#eef1f5;color:#44546a}
+.pill.lead{background:var(--bluebg);color:var(--blue)}
+.bar{height:8px;background:#e9eef5;border-radius:5px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1c9c55,#127a3d)}
+.barwrap{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.chk{display:flex;align-items:center;gap:6px;font-size:12.5px;background:#f7fafd;border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+.chk input{width:15px;height:15px;accent-color:var(--green);flex:none}
+.todo{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #e8edf4}
+.todo:last-child{border-bottom:0}
+.todo .tx{flex:1}
+.todo.done .tx b{text-decoration:line-through;color:var(--muted)}
+.todo small{display:block;color:var(--muted);font-size:11.5px}
+.mini-btn{border:1px solid var(--line2);background:#fff;border-radius:6px;padding:2px 8px;font:inherit;font-size:11px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.mini-btn:hover{background:#f3f7fd;color:var(--navy);border-color:#9fb4cf}
+.funil{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:4px}
+.fbar{background:#fbfcfe;border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.fbar .fl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.fbar .bar{margin:6px 0 4px}
+.fbar .fn{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.ob{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fcfdff}
+.obh{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.obg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:7px}
+.vence{width:62px;text-align:center}
+footer{margin-top:26px;font-size:11.5px;color:var(--muted);text-align:center}
+@media print{.topbar,.tabs,.btn,.scen{display:none}.page{display:block!important}.card{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">3D</div>
+      <div>
+        <h1>Modelo Financeiro — Cardápio 3D & NFC</h1>
+        <p class="sub">Versão realista dos seus números · recálculo instantâneo · exporta CSV para Excel</p>
+      </div>
+    </div>
+    <div class="scen">
+      <span>Cenário</span>
+      <div class="seg" id="scenarios">
+        <button data-s="conservador">Conservador</button>
+        <button data-s="base" class="on">Base</button>
+        <button data-s="otimista">Otimista</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-t="painel" class="on">Painel</button>
+    <button data-t="operacao">Operação</button>
+    <button data-t="premissas">Premissas</button>
+    <button data-t="unitario">Unitário</button>
+    <button data-t="cenario">N clientes</button>
+    <button data-t="fluxo">Fluxo de caixa</button>
+    <button data-t="nfc">NFC & add-ons</button>
+    <button data-t="sens">Sensibilidade</button>
+    <button data-t="guia">Guia & divergências</button>
+  </nav>
+
+  <main>
+    <section id="painel" class="page on">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="card">
+          <div class="hd"><div><h2>Lucro líquido mensal por nº de clientes</h2><p class="note">Inclui rateio dos custos fixos e setup no mês de entrada.</p></div></div>
+          <div class="chartbox"><canvas id="ch1"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="hd"><div><h2>Composição da receita por cliente (ano 1)</h2><p class="note">De onde vem cada real do contrato.</p></div></div>
+          <div class="chartbox"><canvas id="ch2"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hd"><div><h2>Fluxo de caixa acumulado — 24 meses</h2><p class="note">Considera entrada de novos clientes, churn e caixa inicial.</p></div></div>
+        <div class="chartbox tall"><canvas id="ch3"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="hd"><div><h2>Diagnóstico automático</h2><p class="note">Leitura do modelo com os números atuais.</p></div></div>
+        <div id="diag"></div>
+      </div>
+    </section>
+
+    <section id="operacao" class="page">
+      <div class="card">
+        <div class="hd">
+          <div><h2>Operação — o que está acontecendo de verdade</h2><p class="note">Funil de vendas, carteira de clientes, onboarding, cobrança do mês e tarefas. Tudo fica salvo neste navegador; exporte um backup em JSON para não perder.</p></div>
+          <div>
+            <button class="btn" id="opDemo">Carregar exemplo</button>
+            <button class="btn" id="opExport">Exportar backup</button>
+            <button class="btn" id="opImport">Importar backup</button>
+            <button class="btn" id="opClear">Limpar tudo</button>
+            <input type="file" id="opFile" accept="application/json,.json" class="hidden">
+          </div>
+        </div>
+        <div class="kpis" id="opKpis" style="margin-top:14px"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="hd"><div><h2>Funil de vendas</h2><p class="note">Do lead ao cliente fechado. O que move cada lead é você que decide.</p></div></div>
+          <div id="opFunilBars" style="margin-top:12px"></div>
+          <form onsubmit="return opSubmitLead(event)">
+            <div class="fgrid" style="margin-top:12px">
+              <div class="frow"><label>Restaurante</label><input class="txt" id="opLNome" placeholder="Nome do restaurante"></div>
+              <div class="frow"><label>Cidade</label><input class="txt" id="opLCidade" placeholder="Cidade/UF"></div>
+              <div class="frow"><label>Contato</label><input class="txt" id="opLContato" placeholder="Nome / WhatsApp"></div>
+              <div class="frow"><label>Origem</label><input class="txt" id="opLOrigem" placeholder="Indicação, Instagram..."></div>
+              <div class="frow"><label>Valor/ano</label><input class="txt num" id="opLValor" type="number" value="3600"></div>
+              <div class="frow"><label>Estágio</label><select class="sel" id="opLStage"></select></div>
+              <div class="frow"><label>Próximo passo</label><input class="txt" id="opLProx" placeholder="O que fazer com esse lead"></div>
+              <div class="frow"><label>Prazo</label><input class="txt" id="opLPrazo" type="date"></div>
+              <div class="frow"><button class="btn primary" type="submit">Adicionar lead</button></div>
+            </div>
+          </form>
+          <div class="scroll" style="margin-top:12px"><table id="opLeads"></table></div>
+        </div>
+
+        <div class="card">
+          <div class="hd"><div><h2>Tarefas e pendências</h2><p class="note">O que precisa acontecer esta semana para o negócio andar.</p></div></div>
+          <form onsubmit="return opSubmitTask(event)">
+            <div class="fgrid" style="margin-top:12px">
+              <div class="frow"><label>Tarefa</label><input class="txt" id="opTDesc" placeholder="O que precisa ser feito"></div>
+              <div class="frow"><label>Cliente</label><select class="sel" id="opTCliente"></select></div>
+              <div class="frow"><label>Prazo</label><input class="txt" id="opTPrazo" type="date"></div>
+              <div class="frow"><button class="btn primary" type="submit">Adicionar</button></div>
+            </div>
+          </form>
+          <div id="opTasks" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd">
+          <div><h2>Carteira de clientes</h2><p class="note">Cada cliente que você realmente fechou. Tudo é editável direto na tabela.</p></div>
+          <div><button class="btn" id="csvOpClientes">Baixar CSV</button></div>
+        </div>
+        <form onsubmit="return opSubmitClient(event)">
+          <div class="fgrid" style="margin-top:12px">
+            <div class="frow"><label>Cliente</label><input class="txt" id="opCNome" placeholder="Restaurante / rede"></div>
+            <div class="frow"><label>Cidade</label><input class="txt" id="opCCidade" placeholder="Cidade/UF"></div>
+            <div class="frow"><label>Contato</label><input class="txt" id="opCContato" placeholder="Nome / WhatsApp"></div>
+            <div class="frow"><label>Plano (R$/ano)</label><input class="txt num" id="opCPlano" type="number" value="3600"></div>
+            <div class="frow"><label>Status</label><select class="sel" id="opCStatus"></select></div>
+            <div class="frow"><label>Início</label><input class="txt" id="opCInicio" type="date"></div>
+            <div class="frow"><label>Vencimento (dia)</label><input class="txt num vence" id="opCVenc" type="number" min="1" max="28" value="10"></div>
+            <div class="frow"><label>Observação</label><input class="txt" id="opCObs" placeholder="Restrição, combinado..."></div>
+            <div class="frow"><button class="btn primary" type="submit">Adicionar cliente</button></div>
+          </div>
+        </form>
+        <div class="scroll" style="margin-top:14px"><table id="opClients"></table></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="hd"><div><h2>Onboarding — da assinatura ao cliente rodando</h2><p class="note">Marque cada etapa. É aqui que cliente novo vira cliente pagante.</p></div></div>
+          <div id="opOnboard" style="margin-top:12px"></div>
+        </div>
+        <div class="card">
+          <div class="hd">
+            <div><h2>Cobrança do mês</h2><p class="note">Quem pagou, quem não pagou, quanto falta entrar.</p></div>
+            <div><button class="btn" id="opPayAll">Marcar todos pagos</button></div>
+          </div>
+          <div class="scroll" style="margin-top:12px"><table id="opCobranca"></table></div>
+          <div id="opCobTotais" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd"><div><h2>Operação alimentando o modelo</h2><p class="note">Use os números reais para recalibrar as premissas do modelo financeiro.</p></div></div>
+        <div id="opSync" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <section id="premissas" class="page">
+      <div class="card">
+        <div class="hd">
+          <div><h2>Premissas do modelo</h2><p class="note">Células azuis são editáveis e recalculam o modelo inteiro. Os valores default preservam os números da sua planilha original e adicionam o que faltava (custos fixos, CAC, churn, impostos).</p></div>
+          <div><button class="btn" id="resetBtn">Restaurar padrão</button> <button class="btn" id="csvPrem">Baixar CSV</button></div>
+        </div>
+        <div class="params" id="params" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section id="unitario" class="page">
+      <div class="card">
+        <div class="hd"><div><h2>P&L por cliente</h2><p class="note">Um cliente, um ano. Colunas: mês de entrada (com setup) vs. meses recorrentes.</p></div><button class="btn" id="csvUnit">Baixar CSV</button></div>
+        <div class="scroll" style="margin-top:12px"><table id="tUnit"></table></div>
+      </div>
+      <div class="card">
+        <div class="hd"><div><h2>Unitário e multiplicação — métricas de SaaS</h2><p class="note">O que realmente importa: LTV, CAC e payback.</p></div></div>
+        <div id="saas" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section id="cenario" class="page">
+      <div class="card">
+        <div class="hd"><div><h2>Resultado por porte da carteira</h2><p class="note">Do cliente único à carteira de 50. O total de 10 clientes da sua planilha está highlighted.</p></div><button class="btn" id="csvCen">Baixar CSV</button></div>
+        <div class="scroll" style="margin-top:12px"><table id="tCen"></table></div>
+      </div>
+      <div class="card">
+        <div class="hd"><div><h2>Ponto de equilíbrio</h2><p class="note">Quantos clientes você precisa para o negócio não perder dinheiro.</p></div></div>
+        <div id="be" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section id="fluxo" class="page">
+      <div class="card">
+        <div class="hd">
+          <div><h2>Fluxo de caixa — 24 meses</h2><p class="note">Considera churn mensal, entrada de novos clientes, setup pago no ato e custo de aquisição.</p></div>
+          <div><button class="btn" id="csvFlux">Baixar CSV</button></div>
+        </div>
+        <div class="scroll" style="margin-top:12px"><table id="tFlux"></table></div>
+      </div>
+    </section>
+
+    <section id="nfc" class="page">
+      <div class="card">
+        <div class="hd"><div><h2>Produtos NFC — catálogo e margem</h2><p class="note">Seus três SKUs: custo R$ 30 cada, preços de venda e o lucro real por unidade.</p></div><button class="btn" id="csvNfc">Baixar CSV</button></div>
+        <div class="scroll" style="margin-top:12px"><table id="tNfc"></table></div>
+      </div>
+      <div class="card">
+        <div class="hd"><div><h2>Upsell por cliente</h2><p class="note">Quanto cada cliente extra compra de NFC no primeiro ano.</p></div></div>
+        <div id="upsell" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section id="sens" class="page">
+      <div class="card">
+        <div class="hd"><div><h2>Sensibilidade — LTV/CAC por preço e churn</h2><p class="note">Quanto o negócio aguenta antes de virar pilha.</p></div><button class="btn" id="csvSens">Baixar CSV</button></div>
+        <div class="scroll" style="margin-top:12px" id="sens1"></div>
+      </div>
+      <div class="card">
+        <div class="hd"><div><h2>Sensibilidade — lucro líquido mensal por preço e carteira</h2><p class="note">Preço da mensalidade × número de clientes ativos.</p></div></div>
+        <div class="scroll" style="margin-top:12px" id="sens2"></div>
+      </div>
+      <div class="card">
+        <div class="hd"><div><h2>Alavancas de margem</h2><p class="note">Impacto isolado de cada mudança na mensalidade de uma carteira de 15 clientes.</p></div></div>
+        <div class="scroll" style="margin-top:12px" id="sens3"></div>
+      </div>
+    </section>
+
+    <section id="guia" class="page">
+      <div class="card" id="guiaBody"><h2>Guia de uso</h2><p class="note">Carregando…</p></div>
+    </section>
+  </main>
+
+  <footer>Modelo construído sobre a planilha original “Cardápio 3D” · valores de origem: sua planilha (blue) · premissas novas: estimativas realistas de mercado (azul editável) · nada aqui é fórmula do Excel: a lógica é recriada em JS e exporta CSV limpo para abrir no Excel.</footer>
+</div>
+<script>
+window.addEventListener('error',function(e){
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:9999;background:#b42318;color:#fff;font:12px/1.5 monospace;padding:10px 14px;white-space:pre-wrap;box-shadow:0 4px 14px rgba(0,0,0,.3)';
+  d.textContent='ERRO JS: '+(e.message||(e.error&&e.error.message)||'?')+'  [linha '+(e.lineno||'?')+']';
+  document.body.appendChild(d);
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<script>
+'use strict';
+/* ============ PARÂMETROS ============ */
+const BASE = {
+  setup_preco:2500, setup_custo:1500, plano_anual:3600,
+  infra_vps:480, infra_dominio:40, manutencao_anual:1540,
+  imposto_pct:6, taxa_pct:3.5, inadimplencia_pct:3,
+  churn_mes:1.5, cac:500,
+  fixo_prolabore:2000, fixo_contador:250, fixo_marketing:300, fixo_ferramentas:200, fixo_outros:200,
+  novos_mes:2, carteira_inicial:6, caixa_inicial:8000,
+  nfc_placa_custo:30, nfc_placa_preco:60, nfc_placa_qtd:6,
+  nfc_fita_custo:30, nfc_fita_preco:1000, nfc_fita_qtd:0,
+  nfc_av_custo:30, nfc_av_preco:120, nfc_av_qtd:2,
+  vps_clientes:5
+};
+const SCEN = {
+  conservador:{plano_anual:3300, churn_mes:2, cac:800, manutencao_anual:1650, imposto_pct:8, novos_mes:2, carteira_inicial:6,
+               nfc_fita_qtd:0, fixo_prolabore:2000, vps_clientes:5},
+  base:{},
+  otimista:{plano_anual:4200, churn_mes:1, cac:350, manutencao_anual:1400, imposto_pct:6, novos_mes:3, carteira_inicial:14,
+            nfc_fita_qtd:1, fixo_prolabore:2000, vps_clientes:8}
+};
+let P = Object.assign({}, BASE);
+let SCENARIO = 'base';
+const CFG = {
+  grupos:[
+    {titulo:'Preço & Receita', linha:[
+      {k:'plano_anual', l:'Plano — preço anual do cliente', d:'O que o cliente paga por ano pelo plano. Origem: sua planilha (coluna Manutenção 3.600).'},
+      {k:'setup_preco', l:'Setup / site pronto (R$)', d:'Cobrado na entrada do contrato. Origem: sua planilha (Site Pronto 2.500).'},
+      {k:'infra_vps', l:'Custo VPS (R$/ano/cliente)', d:'Custo real de hospedagem por cliente. Origem: sua planilha (480).'},
+      {k:'infra_dominio', l:'Custo domínio (R$/ano/cliente)', d:'Custo real do domínio por cliente. Origem: sua planilha (40).'}
+    ]},
+    {titulo:'Custo por cliente', linha:[
+      {k:'manutencao_anual', l:'Manutenção — custo real (R$/ano)', d:'Quanto você gasta de verdade por ano para manter o cardápio de 1 cliente (horas × custo/hora).'},
+      {k:'setup_custo', l:'Custo de produzir o site (R$)', d:'Quanto você gasta de verdade para montar o cardápio.'},
+      {k:'vps_clientes', l:'Clientes por VPS', d:'>1 = consolida infraestrutura. 1 = VPS dedicado por cliente.'},
+      {k:'cac', l:'CAC — custo de clientes (R$)', d:'Marketing + vendas por novo cliente. Não existia na planilha.'}
+    ]},
+    {titulo:'Incidências sobre receita', linha:[
+      {k:'imposto_pct', l:'Impostos (Simples)', d:'Sobre a receita de serviço (setup + plano + NFC).'},
+      {k:'taxa_pct', l:'Taxa de recebimento', d:'Cartão/boleto sobre a receita recebida.'},
+      {k:'inadimplencia_pct', l:'Inadimplência', d:'% de receita que não entra.'},
+      {k:'churn_mes', l:'Churn mensal', d:'% de clientes que cancelam por mês.'}
+    ]},
+    {titulo:'Custos fixos mensais', linha:[
+      {k:'fixo_prolabore', l:'Pró-labore', d:'Quanto você paga a você mesmo.'},
+      {k:'fixo_contador', l:'Contador / contador', d:'Escrituração, DARF, Simples.'},
+      {k:'fixo_marketing', l:'Marketing fixo', d:'Anúncios e conteúdo que você paga mesmo sem cliente novo.'},
+      {k:'fixo_ferramentas', l:'Ferramentas', d:'Editor, design, IA, Hospedagem de arquivos, CRM.'},
+      {k:'fixo_outros', l:'Outros fixos', d:'Celular, energia, contabilidade, imprevistos.'}
+    ]},
+    {titulo:'Operação & crescimento', linha:[
+      {k:'novos_mes', l:'Novos clientes / mês', d:'Ritmo de vendas. Nenhum cliente novo = modelo não sobrevive.'},
+      {k:'carteira_inicial', l:'Carteira no mês 1', d:'Clientes que já existem quando o modelo começa.'},
+      {k:'caixa_inicial', l:'Caixa inicial (R$)', d:'Dinheiro na conta para cobrir o vale do fluxo.'}
+    ]},
+    {titulo:'Mix NFC por cliente (ano)', linha:[
+      {k:'nfc_placa_qtd', l:'Placas NFC / cliente', d:'Quantidade vendida por cliente por ano.'},
+      {k:'nfc_fita_qtd', l:'Fitas NFC / cliente', d:'Fita soldada p/ cliente — ticket alto.'},
+      {k:'nfc_av_qtd', l:'Avaliações NFC / cliente', d:'Selo de avaliação.'}
+    ]}
+  ],
+  precos_nfc:{placa:{c:30,p:60},fita:{c:30,p:1000},av:{c:30,p:120}}
+};
+/* ============ FORMATADORES ============ */
+/* Blindagem: qualquer valor não-finito (Infinity, -Infinity, NaN) vira "—".
+   Nada de "Infinity" ou "NaN" na tela, aconteça o que acontecer com as premissas. */
+const FIN = n => (typeof n === 'number') && isFinite(n);
+const BRL = n => FIN(n) ? n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+const BRL0 = n => FIN(n) ? n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}) : '—';
+const N2 = n => FIN(n) ? n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+const N1 = n => FIN(n) ? n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}) : '—';
+const INT = n => FIN(n) ? Math.round(n).toLocaleString('pt-BR') : '—';
+const PCT = n => FIN(n) ? n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%' : '—';
+const SGN = n => FIN(n) ? (n>0?'pos':(n<0?'neg':'')) : '';
+/* ============ MOTOR ============ */
+function nfcMix(){
+  const rev = P.nfc_placa_qtd*P.nfc_placa_preco + P.nfc_fita_qtd*P.nfc_fita_preco + P.nfc_av_qtd*P.nfc_av_preco;
+  const cogs = P.nfc_placa_qtd*P.nfc_placa_custo + P.nfc_fita_qtd*P.nfc_fita_custo + P.nfc_av_qtd*P.nfc_av_custo;
+  return {rev:rev, cogs:cogs, margem:rev-cogs};
+}
+function vpsCustoAnual(){ return P.infra_vps / Math.max(1,P.vps_clientes); }
+function infraAnual(){ return P.infra_vps + P.infra_dominio; }
+function unit(){
+  const mix = nfcMix();
+  const varPct = (P.imposto_pct + P.taxa_pct + P.inadimplencia_pct)/100;
+  const planoMes = P.plano_anual/12;
+  const receitaServicoMes = planoMes + mix.rev/12;
+  const custoServMes = P.manutencao_anual/12 + mix.cogs/12;
+  const custoInfraMes = vpsCustoAnual()/12 + P.infra_dominio/12;
+  const taxasMes = receitaServicoMes*varPct;
+  const contribMes = receitaServicoMes - custoServMes - custoInfraMes - taxasMes;
+  const brutoMes = receitaServicoMes - custoServMes - custoInfraMes;
+  const setupMargem = P.setup_preco - P.setup_custo;
+  return {mix:mix, planoMes:planoMes, receitaServicoMes:receitaServicoMes, custoServMes:custoServMes,
+    custoInfraMes:custoInfraMes, taxasMes:taxasMes, contribMes:contribMes, brutoMes:brutoMes,
+    setupMargem:setupMargem, varPct:varPct, contribAno:contribMes*12, brutoAno:brutoMes*12};
+}
+function fixoMensal(){ return P.fixo_prolabore + P.fixo_contador + P.fixo_marketing + P.fixo_ferramentas + P.fixo_outros; }
+function mrr(n){ return n * unit().planoMes; }
+function lucroLiquidoMes(n){ const u = unit(); return n*u.contribMes - fixoMensal(); }
+/* Break-even: null = "não existe preço de contorno com as premissas atuais"
+   (contribuição <= 0, ou custo fixo <= 0). Nunca Infinity. */
+function breakEvenClientes(){
+  const c = unit().contribMes, f = fixoMensal();
+  if(!(c>0) || !(f>=0)) return null;
+  const be = f/c;
+  return FIN(be) ? be : null;
+}
+/* Preço/ano mínimo para n clientes cobrirem o fixo: null se a taxa variável >= 100% */
+function precoMinimo(n){
+  const u = unit();
+  if(!(n>0) || u.varPct>=1) return null;
+  const alvo = (fixoMensal()/n) + u.custoServMes + u.custoInfraMes;
+  const p = 12*((alvo/(1-u.varPct)) - u.mix.rev/12);
+  return FIN(p) ? Math.max(0,p) : null;
+}
+function ltv(){
+  const u = unit();
+  const churn = P.churn_mes/100;
+  const contrib = u.contribMes;
+  const linha = (churn>0 && contrib>0) ? contrib/churn : null;
+  const ratio = (linha!==null && P.cac>0) ? linha/P.cac : null;
+  const payback = (contrib>0 && P.cac>=0) ? P.cac/contrib : null;
+  return {linha:linha, comSetup:(linha===null?null:linha+u.setupMargem), cac:P.cac, ratio:ratio,
+          payback:payback, churn:churn};
+}
+function fluxo(meses){
+  const u = unit(), mix = u.mix, varPct = u.varPct;
+  const linhas = []; let clientes = P.carteira_inicial; let saldo = P.caixa_inicial; let pior = saldo;
+  for(let m=1;m<=meses;m++){
+    const churnOut = clientes*(P.churn_mes/100);
+    const novos = P.novos_mes;
+    const base = clientes - churnOut + novos;
+    const receitaPlano = base*u.planoMes;
+    const receitaSetup = novos*P.setup_preco;
+    const receitaNFC = base*mix.rev/12;
+    const receitaBruta = receitaPlano + receitaSetup + receitaNFC;
+    const receitaServico = receitaPlano + receitaSetup + receitaNFC;
+    const custoManut = base*(P.manutencao_anual/12);
+    const custoNFC = base*mix.cogs/12;
+    const custoInfra = base*(vpsCustoAnual()+P.infra_dominio)/12;
+    const custoSetup = novos*P.setup_custo;
+    const impostos = receitaServico*varPct;
+    const fixos = fixoMensal();
+    const cac = novos*P.cac;
+    const custos = custoManut + custoNFC + custoInfra + custoSetup + impostos + fixos + cac;
+    const caixa = receitaBruta - custos;
+    saldo += caixa; if(saldo<pior) pior=saldo;
+    linhas.push({mes:m, clientesIn:clientes, novos:novos, churnOut:churnOut, clientes:base,
+      receitaPlano:receitaPlano, receitaSetup:receitaSetup, receitaNFC:receitaNFC,
+      receitaBruta:receitaBruta, custoManut:custoManut, custoNFC:custoNFC, custoInfra:custoInfra,
+      custoSetup:custoSetup, impostos:impostos, fixos:fixos, cac:cac, custos:custos, caixa:caixa, saldo:saldo});
+    clientes = base;
+  }
+  /* Mês de equilíbrio = primeiro mês após o ÚLTIMO mês com caixa negativo.
+     (Se o caixa ficar negativo até o fim, retorna null = "não atingido".) */
+  let ultimoNeg = 0;
+  for(let i=0;i<linhas.length;i++){ if(linhas[i].caixa < 0) ultimoNeg = linhas[i].mes; }
+  const beMes = (ultimoNeg===0) ? 1 : (ultimoNeg < meses ? ultimoNeg+1 : null);
+  const beClientes = beMes ? linhas[beMes-1].clientes : null;
+  return {linhas:linhas, pior:pior, beMes:beMes, beClientes:beClientes};
+}
+const CSV = {};
+function csvEscape(v){ const s = String(v===null||v===undefined?'':v); return /[",;\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
+function downloadCSV(nome, linhas){
+  const txt = linhas.map(l=>l.map(csvEscape).join(';')).join('\n');
+  const blob = new Blob(['﻿'+txt],{type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+/* ============ RENDER: PREMISSAS ============ */
+function renderParams(){
+  const box = document.getElementById('params'); box.innerHTML='';
+  CFG.grupos.forEach(g=>{
+    const d = document.createElement('div'); d.className='pgroup';
+    const h = document.createElement('h3'); h.textContent=g.titulo; d.appendChild(h);
+    g.linha.forEach(f=>{
+      const row = document.createElement('div'); row.className='prow';
+      const lb = document.createElement('label'); lb.innerHTML = f.l + (f.d?'<span class="hint">'+f.d+'</span>':'');
+      const inp = document.createElement('input');
+      inp.className='in'+(f.k.endsWith('_pct')||f.k==='churn_mes'?' pct':'');
+      inp.type='number'; inp.step = f.k.endsWith('_pct')?'0.1':'1';
+      inp.value = P[f.k];
+      inp.addEventListener('input', ()=>{
+        let v = parseFloat(inp.value); if(isNaN(v)) v=0;
+        P[f.k] = v; renderAll();
+      });
+      row.appendChild(lb); row.appendChild(inp); d.appendChild(row);
+    });
+    box.appendChild(d);
+  });
+}
+/* ============ RENDER: PAINEL ============ */
+function renderKPIs(){
+  const u=unit(), l=ltv(), be=breakEvenClientes(), f=fluxo(24);
+  const cart = (be===null) ? P.carteira_inicial : Math.max(P.carteira_inicial, Math.round(be));
+  const lucro = lucroLiquidoMes(cart);
+  const mrr_ = mrr(cart);
+  const pmin = precoMinimo(15);
+  const items = [
+    {l:'Lucro líquido / mês', v:BRL(lucro), f:cart+' clientes ativos', c:SGN(lucro)},
+    {l:'Lucro no mês 24', v:BRL(f.linhas[23].caixa), f:'com '+INT(f.linhas[23].clientes)+' clientes ativos', c:SGN(f.linhas[23].caixa)},
+    {l:'Receita recorrente (MRR)', v:BRL(mrr_), f:'plano + NFC, sem setup'},
+    {l:'Margem de contribuição', v:BRL(u.contribMes)+'/cli', f:'após impostos, taxas e CMV'},
+    {l:'Break-even (clientes)', v: be===null?'—':INT(Math.ceil(be)), f: be===null?'preço abaixo do custo — sem equilíbrio':('para cobrir R$ '+BRL0(fixoMensal())+' fixos')},
+    {l:'LTV / CAC', v: l.ratio===null?'—':N2(l.ratio)+'x', f: l.payback===null?'payback não definido':('payback em '+N1(l.payback)+' meses'), c: l.ratio===null?'':(l.ratio>=3?'pos':'neg')},
+    {l:'Preço p/ 15 clientes', v: pmin===null?'—':BRL0(pmin)+'/ano', f: pmin===null?'não definido':('hoje você cobra '+BRL0(P.plano_anual)+'/ano')},
+    {l:'Churn mensal', v:PCT(P.churn_mes), f:'= '+(Math.pow(1-P.churn_mes/100,12)*100).toFixed(0)+'% ao ano'},
+    {l:'Caixa no mês 24', v:BRL(f.linhas[23].saldo), f:'pior saldo: '+BRL0(f.pior), c:SGN(f.linhas[23].saldo)},
+    {l:'Mês de equilíbrio', v: f.beMes?('M'+f.beMes):'—', f: f.beMes?('com '+INT(f.beClientes)+' clientes'):'não atingido em 24 meses'}
+  ];
+  document.getElementById('kpis').innerHTML = items.map(i=>
+    '<div class="kpi"><div class="lbl">'+i.l+'</div><div class="val '+(i.c||'')+'">'+i.v+'</div><div class="foot">'+i.f+'</div></div>').join('');
+}
+function renderDiag(){
+  const u=unit(), l=ltv(), be=breakEvenClientes(), f=fluxo(24);
+  const fixo = fixoMensal(), contrib = u.contribMes;
+  const intro = '<div class="callout"><h4>O seu número original, destrinchado</h4><div class="mini">'+
+    'Sua planilha chega a <b>R$ 128,33/mês por cliente</b>, mas esse número vinha de um <b>custo</b> (R$ 3.080/ano ÷ 12) subtraído de uma receita de R$ 385/mês que não estava em nenhuma coluna. '+
+    'Aqui a receita é explícita: <b>'+BRL(u.planoMes)+'/mês</b> de plano contra <b>'+BRL(u.custoServMes+u.custoInfraMes)+'/mês</b> de custo de serviço, mais <b>'+BRL(u.taxasMes)+'/mês</b> de impostos, taxa e inadimplência. '+
+    'Sobra <b>'+BRL(contrib)+'/mês</b> de contribuição por cliente — e ainda falta ratear os <b>'+BRL(fixo)+'/mês</b> de custo fixo, pagar o CAC e conviver com o churn.'+
+    '</div></div>';
+  const blocos=[];
+  blocos.push({t:'Margem real vs. margem da planilha',
+    b:'A planilha original parava em '+BRL(128.33)+'/mês por cliente, sem receita declarada e sem custo fixo. O modelo completo traz '+BRL(u.brutoMes)+'/mês de margem bruta e '+BRL(contrib)+'/mês de contribuição (após impostos, taxas e inadimplência). A diferença entre '+BRL(u.brutoMes)+' e '+BRL(contrib)+' é justamente o que a planilha esquecia: imposto, taxa de recebimento e inadimplência.'});
+  blocos.push({t:'Break-even',
+    b: (be===null)
+      ? 'Com as premissas atuais <b>não existe equilíbrio</b>: a contribuição por cliente ('+BRL(contrib)+'/mês) não é positiva o bastante para cobrir os '+BRL(fixo)+'/mês de fixo. Suba o preço, corte custo de manutenção ou reduza fixo — o modelo avisa o momento em que volta a fechar.'
+      : ('Você precisa de <b>'+INT(Math.ceil(be))+' clientes</b> para cobrir os custos fixos — contra os <b>'+P.carteira_inicial+'</b> que o modelo começa. '+
+         (be>P.carteira_inicial
+           ? 'Faltam '+INT(Math.ceil(be)-P.carteira_inicial)+' clientes, ou '+BRL((Math.ceil(be)-P.carteira_inicial)*contrib)+'/mês de receita incremental para chegar lá. No ritmo de '+P.novos_mes+' novos/mês e churn de '+PCT(P.churn_mes)+', isso chega em torno do mês '+((f.beMes)||'—')+'.'
+           : 'A carteira inicial já cobre o fixo — o negócio é positivo desde o primeiro mês.'))});
+  blocos.push({t:'LTV vs. CAC',
+    b: (l.linha===null)
+      ? 'LTV não fecha porque a contribuição é negativa ou o churn está zerado. Com churn '+PCT(P.churn_mes)+' e CAC de '+BRL(l.cac)+', o modelo não devolve um número — e isso é uma resposta, não um bug: sinaliza que o preço não sustenta o custo de servir o cliente.'
+      : ('LTV de '+BRL(l.linha)+' contra CAC de '+BRL(l.cac)+' dá <b>'+N2(l.ratio)+'x</b> '+
+         (l.ratio>=3?'— acima da régua saudável de 3x.':'— abaixo da régua saudável de 3x. Aumente preço ou reduza CAC.')+
+         ' Payback em '+N1(l.payback)+' meses (quanto tempo o cliente leva para devolver o custo de aquisição).')});
+  blocos.push({t:'Caixa e timing',
+    b:'O pior saldo do fluxo de 24 meses é <b>'+BRL(f.pior)+'</b>. '+(f.pior<0
+        ? 'Isso é dinheiro que você precisa ter no bolso para atravessar o vale do fluxo — capital de giro que a planilha não mostra.'
+        : 'O fluxo nunca fica negativo, o que significa que a operação se paga sozinha.')+
+      (f.beMes ? ' O caixa mensal fica positivo a partir de <b>M'+f.beMes+'</b>, com '+INT(f.beClientes)+' clientes.' : ' O caixa mensal não fica positivo em 24 meses — é preciso mais clientes, mais preço ou menos fixo.')});
+  blocos.push({t:'Churn é o vilão silencioso',
+    b:'Churn de '+PCT(P.churn_mes)+'/mês = '+PCT(Math.pow(1-P.churn_mes/100,12)*100)+'/ano. A cada cliente que sai, você perde '+BRL(contrib)+'/mês de contribuição e tem que pagar CAC de novo para repor. Subir preço de saída e tração de 12 meses valem mais que qualquer corte de custo.'});
+  blocos.push({t:'O maior multiplicador é o preço',
+    b:'Cada R$ 10 no plano anual (+'+BRL(10/12)+'/mês) adiciona <b>'+BRL(10/12*(1-u.varPct))+' de contribuição</b> por cliente (já descontando impostos e taxas). Com 20 clientes ativos isso é '+BRL(20*10/12*(1-u.varPct))+'/mês de lucro — sem tocar em nenhuma linha de custo. Para 15 clientes cobrirem o fixo, o preço precisa ser <b>'+(precoMinimo(15)===null?'—':BRL0(precoMinimo(15))+'/ano')+'</b>.'});
+  document.getElementById('diag').innerHTML = intro + blocos.map((b,i)=>
+    '<div class="callout '+(i===3&&f.pior<0?'warn':'')+'"><h4>'+b.t+'</h4><div>'+b.b+'</div></div>').join('');
+}
+/* ============ RENDER: UNITÁRIO ============ */
+function renderUnit(){
+  const u=unit(), mix=u.mix;
+  const rows = [
+    ['RECEITA','','',''],
+    ['Plano mensal (assinatura)','bruto',BRL(u.planoMes)+' /mês',BRL(u.planoMes*12)+' /ano'],
+    ['Setup / site pronto (entrada, ano 1)','bruto',P.setup_preco?'R$ '+BRL0(P.setup_preco)+' (1x)':'—',BRL(P.setup_preco)],
+    ['Upsell NFC (média)','bruto',BRL(mix.rev/12)+' /mês',BRL(mix.rev)+' /ano'],
+    ['= Receita de serviço do cliente','bruto',BRL(u.receitaServicoMes)+' /mês',BRL(u.receitaServicoMes*12)+' /ano'],
+    ['CUSTO','','',''],
+    ['Manutenção do cardápio (mão de obra)','bruto','-'+BRL(P.manutencao_anual/12)+' /mês','-'+BRL(P.manutencao_anual)+' /ano'],
+    ['Infraestrutura VPS + domínio','bruto','-'+BRL(u.custoInfraMes)+' /mês','-'+BRL(u.custoInfraMes*12)+' /ano'],
+    ['CMV dos produtos NFC','bruto','-'+BRL(mix.cogs/12)+' /mês','-'+BRL(mix.cogs)+' /ano'],
+    ['Impostos + taxas + inadimplência','bruto','-'+BRL(u.taxasMes)+' /mês','-'+BRL(u.taxasMes*12)+' /ano'],
+    ['= Custo total de serviço','bruto','-'+BRL(u.custoServMes+u.custoInfraMes+u.taxasMes)+' /mês','-'+BRL((u.custoServMes+u.custoInfraMes+u.taxasMes)*12)+' /ano'],
+    ['RESULTADO','','',''],
+    ['= Margem bruta por cliente','bruto',BRL(u.brutoMes)+' /mês',BRL(u.brutoAno)+' /ano'],
+    ['= Margem de contribuição (após impostos/taxas)','calc',BRL(u.contribMes)+' /mês',BRL(u.contribAno)+' /ano'],
+    ['Margem % sobre receita de serviço','calc',PCT(u.contribMes/u.receitaServicoMes*100)+' sobre serviço',PCT(u.contribAno/(u.receitaServicoMes*12)*100)+' sobre serviço'],
+    ['Setup: margem do site pronto','calc',BRL(u.setupMargem)+' (1x)',BRL(u.setupMargem)+' /ano']
+  ];
+  const rowsHtml = rows.map(r=>{
+    if(r[1]==='bruto' && r[2]===''){ return '<tr><td colspan="4" style="background:#f7f9fc;font-weight:700;font-size:11.5px;letter-spacing:.6px;color:#64748b;border-bottom:1px solid #c9d4e2">'+r[0]+'</td></tr>'; }
+    const strong = /^(= |Margem %)/.test(r[0]);
+    const neg = r[2].startsWith('-');
+    return '<tr'+(strong?' style="font-weight:600"':'')+'><td>'+r[0]+'</td><td class="num mini">'+r[1]+'</td><td class="num">'+r[2]+'</td><td class="num">'+r[3]+'</td></tr>';
+  }).join('');
+  document.getElementById('tUnit').innerHTML =
+    '<thead><tr><th>Linha</th><th>Natureza</th><th>Mensal</th><th>Anual</th></tr></thead><tbody>'+rowsHtml+'</tbody>';
+  CSV.unit = [['Linha','Natureza','Mensal','Anual'], ...rows.map(r=>[r[0],r[1],r[2],r[3]])];
+  const l=ltv();
+  document.getElementById('saas').innerHTML =
+    '<div class="kpis" style="margin:0">'+
+    kpi('MRR por cliente',BRL(u.planoMes+u.mix.rev/12),'assinatura + NFC')+
+    kpi('Contribuição por cliente',BRL(u.contribMes)+'/mês','depois de impostos e taxas')+
+    kpi('LTV (contribuição)',l.linha===null?'—':BRL(l.linha),'sem contar setup')+
+    kpi('CAC',BRL(l.cac),'custo de aquisição')+
+    kpi('LTV / CAC',l.ratio===null?'—':N2(l.ratio)+'x','alvo ≥ 3x',l.ratio===null?'':(l.ratio>=3?'pos':'neg'))+
+    kpi('Payback',l.payback===null?'—':N1(l.payback)+' meses','CAC ÷ contribuição',l.payback===null?'':(l.payback<=6?'pos':(l.payback<=12?'':'neg')))+
+    '</div>';
+  function kpi(l,v,f,c){ return '<div class="kpi"><div class="lbl">'+l+'</div><div class="val '+(c||'')+'">'+v+'</div><div class="foot">'+f+'</div></div>'; }
+}
+/* ============ RENDER: CENÁRIO ============ */
+function renderCen(){
+  const u=unit(); const maxN=30; const rows=[], csv=[['Nº clientes','Receita mensal','Custo variável mensal','Custos fixos','Lucro líquido mensal','Lucro líquido anual','MRR','Contribuição total']];
+  const be = breakEvenClientes();
+  const beN = (be===null) ? null : Math.ceil(be);
+  for(let n=1;n<=maxN;n++){
+    const contrib = n*u.contribMes, fixo = fixoMensal(), liqu = contrib-fixo;
+    const cells = ['#'+n, BRL(n*u.receitaServicoMes), BRL(n*(u.custoServMes+u.custoInfraMes+u.taxasMes)), BRL(fixo),
+       '<b class="'+SGN(liqu)+'">'+BRL(liqu)+'</b>', '<b class="'+SGN(liqu*12)+'">'+BRL(liqu*12)+'</b>',
+       BRL(n*u.planoMes), BRL(contrib)];
+    const rowsHtml = cells.join('|');
+    rows.push('<tr'+(n===10?' class="hl"':'')+(beN!==null&&n===beN?' style="outline:2px solid #127a3d"':'')+'><td>'+rowsHtml.split('|').join('</td><td>')+'</td></tr>');
+    csv.push([n, n*u.receitaServicoMes, n*(u.custoServMes+u.custoInfraMes+u.taxasMes), fixo, liqu, liqu*12, n*u.planoMes, contrib]);
+  }
+  document.getElementById('tCen').innerHTML = '<thead><tr><th>Clientes</th><th>Receita total</th><th>Custo variável</th><th>Custos fixos</th><th>Lucro líquido/mês</th><th>Lucro líquido/ano</th><th>MRR</th><th>Contribuição</th></tr></thead><tbody>'+rows.join('')+'</tbody>';
+  CSV.cen = csv;
+  const beRev = (beN===null)?null:beN*u.receitaServicoMes;
+  const beCust = (beN===null)?null:beN*(u.custoServMes+u.custoInfraMes+u.taxasMes);
+  const dobrar = (u.contribMes>0) ? Math.ceil((fixoMensal()*2)/u.contribMes) : null;
+  document.getElementById('be').innerHTML =
+    '<div class="kpis" style="margin:0">'+
+    '<div class="kpi"><div class="lbl">Clientes no break-even</div><div class="val">'+(beN===null?'—':INT(beN))+'</div><div class="foot">contribuição de '+BRL(u.contribMes)+'/cli</div></div>'+
+    '<div class="kpi"><div class="lbl">Receita no break-even</div><div class="val">'+BRL0(beRev)+'</div><div class="foot">total mensal no ponto de equilíbrio</div></div>'+
+    '<div class="kpi"><div class="lbl">Custo no break-even</div><div class="val">'+BRL0(beCust)+'</div><div class="foot">'+BRL0(fixoMensal())+' fixos + variáveis</div></div>'+
+    '<div class="kpi"><div class="lbl">Clientes para dobrar o lucro</div><div class="val">'+(dobrar===null?'—':INT(dobrar))+'</div><div class="foot">com a mesma estrutura de custo</div></div>'+
+    '<div class="kpi"><div class="lbl">Preço/ano p/ 15 clientes</div><div class="val">'+(precoMinimo(15)===null?'—':BRL0(precoMinimo(15)))+'</div><div class="foot">preço mínimo para cobrir o fixo</div></div>'+
+    '</div>';
+}
+/* ============ RENDER: FLUXO ============ */
+function renderFlux(){
+  const f=fluxo(24);
+  const cols=[['clientes','Clientes'],['novos','Novos'],['churnOut','Saídas'],['receitaPlano','Receita plano'],
+    ['receitaSetup','Setup'],['receitaNFC','NFC'],['receitaBruta','Receita total'],
+    ['custoManut','Manutenção'],['custoNFC','CMV NFC'],['custoInfra','Infra'],['custoSetup','Custo setup'],['custos','Custos totais'],
+    ['cac','CAC'],['caixa','Caixa do mês'],['saldo','Saldo acumulado']];
+  const head = '<thead><tr><th>Mês</th>'+cols.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead>';
+  const body = f.linhas.map(l=>{
+    const neg = l.caixa<0;
+    return '<tr'+(l.mes===12||l.mes===24?' class="hl"':'')+'><td>'+l.mes+'</td>'+
+      cols.map(c=>{
+        const v=l[c[0]];
+        const isCaixa = c[0]==='caixa'||c[0]==='saldo';
+        return '<td class="num'+(isCaixa?' '+SGN(v):'')+'">'+(c[0]==='churnOut'?N1(v):BRL0(v))+'</td>';
+      }).join('')+'</tr>';
+  }).join('');
+  document.getElementById('tFlux').innerHTML = head+'<tbody>'+body+'</tbody>';
+  CSV.flux = [['Mês', ...cols.map(c=>c[1])], ...f.linhas.map(l=>[l.mes, ...cols.map(c=>Math.round((l[c[0]]+0.0001)*100)/100)])];
+}
+/* ============ RENDER: NFC ============ */
+function renderNfc(){
+  const it = [
+    {n:'Placa NFC', c:P.nfc_placa_custo, p:P.nfc_placa_preco, q:P.nfc_placa_qtd, u:'un'},
+    {n:'Fita NFC', c:P.nfc_fita_custo, p:P.nfc_fita_preco, q:P.nfc_fita_qtd, u:'un'},
+    {n:'Avaliação NFC', c:P.nfc_av_custo, p:P.nfc_av_preco, q:P.nfc_av_qtd, u:'un'}
+  ];
+  const rows = it.map(i=>{
+    const lucro = i.p-i.c, mg = i.p>0?lucro/i.p*100:0;
+    return '<tr><td>'+i.n+'</td><td class="num">'+BRL(i.c)+'</td><td class="num">'+BRL(i.p)+'</td>'+
+      '<td class="num '+SGN(lucro)+'">'+BRL(lucro)+'</td><td class="num">'+PCT(mg)+'</td>'+
+      '<td class="num">'+N1(i.q)+'</td><td class="num">'+BRL(i.p*i.q)+'</td><td class="num">'+BRL(i.c*i.q)+'</td>'+
+      '<td class="num '+SGN((i.p-i.c)*i.q)+'">'+BRL((i.p-i.c)*i.q)+'</td></tr>';
+  }).join('');
+  document.getElementById('tNfc').innerHTML = '<thead><tr><th>Produto</th><th>Custo un.</th><th>Preço venda</th><th>Lucro un.</th><th>Margem</th><th>Qtd/cliente/ano</th><th>Receita/ano</th><th>CMV/ano</th><th>Lucro/ano</th></tr></thead><tbody>'+rows+'</tbody>';
+  CSV.nfc = [['Produto','Custo un.','Preço venda','Lucro un.','Margem %','Qtd/cliente/ano','Receita/ano','CMV/ano','Lucro/ano'],
+    ...it.map(i=>[i.n,i.c,i.p,i.p-i.c,i.p>0?Math.round((i.p-i.c)/i.p*1000)/10:0,i.q,i.p*i.q,i.c*i.q,(i.p-i.c)*i.q])];
+  const mix=nfcMix();
+  const anual = mix.rev, margem = mix.margem;
+  const share = anual/((P.plano_anual+anual)||1);
+  document.getElementById('upsell').innerHTML =
+    '<div class="kpis" style="margin:0">'+
+    '<div class="kpi"><div class="lbl">Receita NFC/cliente/ano</div><div class="val">'+BRL(anual)+'</div><div class="foot">média do mix vendido</div></div>'+
+    '<div class="kpi"><div class="lbl">Lucro NFC/cliente/ano</div><div class="val pos">'+BRL(margem)+'</div><div class="foot">'+PCT(margem/anual*100)+' de margem</div></div>'+
+    '<div class="kpi"><div class="lbl">NFC como % da receita</div><div class="val">'+PCT(share*100)+'</div><div class="foot">do que o cliente gasta além do plano</div></div>'+
+    '<div class="kpi"><div class="lbl">Lucro NFC por cliente/mês</div><div class="val">'+BRL(margem/12)+'</div><div class="foot">soma no LTV</div></div>'+
+    '</div>'+
+    '<div class="callout ok" style="margin-top:12px"><h4>Leitura</h4><div>O NFC é a sua maior alavanca de margem: o custo unitário de R$ 30 contra venda de R$ 60 a R$ 1.000. '+
+    'A cada placa soldada você adiciona '+BRL((P.nfc_placa_preco-P.nfc_placa_custo)/12)+'/mês de lucro recorrente sem quase nenhum custo novo. '+
+    (P.nfc_fita_qtd>0
+      ? ('E a fita soldada, com '+P.nfc_fita_qtd+' por ano, sozinha entrega '+BRL((P.nfc_fita_preco-P.nfc_fita_custo)*P.nfc_fita_qtd/12)+'/mês por cliente — mais que a manutenção inteira de um cliente.')
+      : ('A fita soldada está zerada no mix atual: cada fita vendida a '+BRL0(P.nfc_fita_preco)+' adiciona '+BRL((P.nfc_fita_preco-P.nfc_fita_custo)/12)+'/mês de lucro por cliente — mais que a manutenção inteira de um cliente. Suba a quantidade no mix para ver o efeito.'))+
+    '</div></div>';
+}
+/* ============ RENDER: SENSIBILIDADE ============ */
+function renderSens(){
+  const precos=[3000,3300,3600,3900,4200], churns=[1,2,3,4,5];
+  const fixo = fixoMensal(), mix=nfcMix();
+  const contrib = (plano, vpsDiv, manAnual)=>{ const rs=plano/12+mix.rev/12; const cust=(manAnual===undefined?P.manutencao_anual:manAnual)/12+mix.cogs/12; const infra=((P.infra_vps/Math.max(1,(vpsDiv===undefined?P.vps_clientes:vpsDiv)))+P.infra_dominio)/12; return rs - cust - infra - rs*((P.imposto_pct+P.taxa_pct+P.inadimplencia_pct)/100); };
+  let h1='<table><thead><tr><th>Churn \\ Preço</th>'+precos.map(p=>'<th>'+BRL0(p)+'/ano</th>').join('')+'</tr></thead><tbody>';
+  churns.forEach(c=>{ h1+='<tr><td><b>'+N1(c)+'%/mês</b></td>';
+    precos.forEach(p=>{ const cp=contrib(p); const r=(cp>0 && P.cac>0 && c>0) ? (cp/(c/100))/P.cac : null;
+      h1+='<td class="num '+(r===null?'':(r>=3?'pos':'neg'))+'">'+(r===null?'—':N2(r)+'x')+'</td>'; }); h1+='</tr>'; });
+  h1+='</tbody></table>';
+  document.getElementById('sens1').innerHTML = h1;
+  CSV.sens1 = [['Churn \\ Preço', ...precos.map(p=>p+'/ano')]];
+  churns.forEach(c=>{ CSV.sens1.push([c+'%/mês', ...precos.map(p=>{ const cp=contrib(p); const r=(cp>0&&P.cac>0&&c>0)?(cp/(c/100))/P.cac:null; return r===null?'':Math.round(r*100)/100; })]); });
+
+  const clientes=[5,10,15,20,25,30];
+  let h2='<table><thead><tr><th>Preço \\ Carteira</th>'+clientes.map(n=>'<th>'+n+' clientes</th>').join('')+'</tr></thead><tbody>';
+  precos.forEach(p=>{ h2+='<tr><td><b>'+BRL0(p)+'/ano</b></td>';
+    clientes.forEach(n=>{ const l=n*contrib(p)-fixo; h2+='<td class="num '+SGN(l)+'">'+BRL0(l)+'</td>'; }); h2+='</tr>'; });
+  h2+='</tbody></table>';
+  document.getElementById('sens2').innerHTML = h2;
+
+  const base15 = 15*contrib(P.plano_anual)-fixo;
+  const alav = [
+    {n:'Plano +10%', tipo:'preco', note:'de '+BRL0(P.plano_anual)+' para '+BRL0(P.plano_anual*1.1)+'/ano'},
+    {n:'Consolidar VPS (10 clientes/VPS)', tipo:'vps', note:'de '+P.vps_clientes+' para 10 clientes por VPS'},
+    {n:'Reduzir manutenção 20%', tipo:'man', note:'de '+BRL0(P.manutencao_anual)+' para '+BRL0(P.manutencao_anual*0.8)+'/ano'},
+    {n:'Cortar CAC pela metade', tipo:'cac', note:'CAC de '+BRL0(P.cac)+' para '+BRL0(P.cac/2)},
+    {n:'Churn 2% → 1%', tipo:'churn', note:'não afeta o mês, afeta LTV e churn de receita'},
+    {n:'Dobrar novos clientes/mês', tipo:'novos', note:'de '+P.novos_mes+' para '+(P.novos_mes*2)+'/mês'}
+  ];
+  let h3='<table><thead><tr><th>Alavanca</th><th>Lucro 15 clientes hoje</th><th>Lucro 15 clientes depois</th><th>Δ / mês</th><th>Efeito no ano</th></tr></thead><tbody>';
+  alav.forEach(a=>{
+    let antes=base15, novo=base15;
+    if(a.tipo==='preco'){ novo = 15*contrib(P.plano_anual*1.1)-fixo; }
+    else if(a.tipo==='vps'){ novo = 15*contrib(P.plano_anual, 10)-fixo; }
+    else if(a.tipo==='man'){ novo = 15*contrib(P.plano_anual, undefined, P.manutencao_anual*0.8)-fixo; }
+    else if(a.tipo==='cac'){ antes = base15-P.novos_mes*P.cac; novo = base15-P.novos_mes*(P.cac/2); }
+    else if(a.tipo==='churn'){ antes = base15; novo = base15; }
+    else if(a.tipo==='novos'){ antes = base15-P.novos_mes*P.cac; novo = base15-P.novos_mes*2*P.cac; }
+    const delta = novo-antes;
+    h3+='<tr><td><b>'+a.n+'</b><span class="hint mini" style="display:block">'+a.note+'</span></td><td class="num '+SGN(antes)+'">'+BRL0(antes)+'</td><td class="num '+SGN(novo)+'">'+BRL0(novo)+'</td><td class="num '+SGN(delta)+'"><b>'+(delta>=0?'+':'')+BRL0(delta)+'</b></td><td class="num '+SGN(delta)+'">'+(delta>=0?'+':'')+BRL0(delta*12)+'</td></tr>';
+  });
+  h3+='</tbody></table>';
+  document.getElementById('sens3').innerHTML = h3+'<div class="callout" style="margin-top:12px"><h4>A ordem das alavancas</h4><div>Subir o plano, consolidar VPS e reduzir o tempo de manutenção mexem direto na margem de cada cliente e valem todo ano. '+
+    'Cortar CAC só ajuda se você estiver comprando clientes o suficiente — se o ritmo de venda é de '+P.novos_mes+' por mês, o CAC nem é o gargalo. '+
+    'Churn não muda o lucro do mês, mas destrói a base: com '+PCT(P.churn_mes)+'/mês você precisa repor clientes só para não encolher.</div></div>';
+}
+/* ============ RENDER: GUIA ============ */
+function renderGuia(){
+  const u=unit();
+  document.getElementById('guiaBody').innerHTML =
+  '<h2>Guia de uso</h2>'+
+  '<p class="note">Tudo aqui é editável nas <b>Premissas</b>: campo azul = você muda, campo branco = resultado calculado. Toda mudança recalcula o modelo inteiro na hora.</p>'+
+  '<div class="grid2" style="margin-top:12px">'+
+    '<div><h3>Como usar</h3><ul class="mini" style="padding-left:18px">'+
+    '<li>Comece em <b>Premissas</b> e ajuste os números azuis aos seus valores reais.</li>'+
+    '<li>Use o seletor de <b>Cenário</b> no topo para comparar conservador / base / otimista.</li>'+
+    '<li>No <b>Painel</b>, leia o diagnóstico automático — ele escreve a leitura do modelo em português.</li>'+
+    '<li>Na aba <b>Operação</b> você registra o que é real: leads, clientes, onboarding, cobrança e tarefas. Use o botão <b>Carregar exemplo</b> para ver como preencher.</li>'+
+    '<li>No fim da aba <b>Operação</b>, um botão injeta os números reais da operação dentro das premissas do modelo — assim o Painel passa a descrever a sua operação, não uma estimativa.</li>'+
+    '<li>Baixe os CSV de cada aba e abra no Excel: são valores prontos, separados por ponto e vírgula, com BOM (abre com acentuação correta).</li>'+
+    '</ul></div>'+
+    '<div><h3>O que este modelo faz e não faz</h3><ul class="mini" style="padding-left:18px">'+
+    '<li>Faz: unitário, break-even, LTV/CAC, payback, fluxo de caixa com churn, sensibilidade e alavancas.</li>'+
+    '<li>Não faz: não é contabilidade, não tem IRPJ/ISS detalhado, não modela curva de pagamento, contrato mínimo ou inadimplência por cliente.</li>'+
+    '<li>Os valores de <b>Simples 6%</b>, <b>taxa 3,5%</b> e <b>inadimplência 3%</b> são estimativas razoáveis — ajuste ao seu contrato e à sua cidade.</li>'+
+    '</ul></div>'+
+  '</div>'+
+  '<h3>As 4 divergências em relação à sua planilha original</h3>'+
+  '<div class="scroll"><table><thead><tr><th>#</th><th>O que sua planilha fazia</th><th>O que este modelo faz</th><th>Por quê</th></tr></thead><tbody>'+
+  '<tr><td>1</td><td>Lucro de R$ 128,33/mês por cliente</td><td>Contribuição de <b>'+BRL(u.contribMes)+'/mês</b></td><td>O número original era um custo subtraído de uma receita que não estava em nenhuma coluna. Aqui a receita é explícita e entram impostos, taxa de recebimento, inadimplência e o CMV do NFC antes de chamar qualquer coisa de lucro.</td></tr>'+
+  '<tr><td>2</td><td>Sem custos fixos</td><td>Rateio de <b>'+BRL0(fixoMensal())+'/mês</b> (pró-labore, contador, marketing, ferramentas)</td><td>É o que separa "tenho clientes" de "tenho um negócio". Sem fixo, qualquer carteira parece lucrativa.</td></tr>'+
+  '<tr><td>3</td><td>Sem CAC nem churn</td><td>Churn mensal e CAC com LTV/CAC e payback</td><td>Se você ganha R$ 700 por cliente e ele fica 2 anos, o retorno muda completamente. O churn também decide se o fluxo de caixa sobe ou vaza.</td></tr>'+
+  '<tr><td>4</td><td>Preço e custo hardcoded linha a linha</td><td>Uma premissa, propagada para todas as linhas</td><td>Na planilha original, mudar a manutenção de R$ 3.600 exigia editar 10 linhas. Aqui é um campo só e as 10 linhas, os gráficos e o fluxo se ajustam juntos.</td></tr>'+
+  '</tbody></table></div>'+
+  '<h3>Como os números da sua planilha aparecem aqui</h3>'+
+  '<div class="callout"><h4>Reconciliação</h4><div>'+
+  'Sua coluna "2º Ano R$ 3.080" era <b>Manutenção 3.600 − VPS 480 − Domínio 40</b>, e o "1º Ano R$ 5.580" era <b>Site Pronto 2.500 + 2.500</b> (setup + ano 2 com troca de sinal). Isso é o <b>custo</b> do ano, não a receita: os valores de 1º/2º Mensal são só esse total dividido por 12. Em nenhum momento da planilha aparece o <b>preço que o cliente paga</b>.<br><br>'+
+  'Por isso o "Lucro individual R$ 128,33" não fechava: para chegar nele era preciso inventar uma receita de <b>R$ 385/mês</b> que não estava em nenhuma coluna. Este modelo deixa a receita explícita e usa a sua premissa real:<br><br>'+
+  '• Cliente paga <b>R$ '+BRL0(P.plano_anual)+'/ano</b> de plano (o "Manutenção" da sua planilha)<br>'+
+  '• Custo de manutenção (mão de obra): <b>R$ '+BRL0(P.manutencao_anual)+'/ano</b> — com VPS dedicado (480/ano) + domínio (40/ano) é exatamente o custo que reproduz os R$ 128,33 da sua planilha<br>'+
+  '• Infraestrutura: <b>R$ '+BRL0(P.infra_vps)+'/ano</b> de VPS + <b>R$ '+BRL0(P.infra_dominio)+'/ano</b> de domínio — hoje consolidados em <b>'+P.vps_clientes+' clientes por VPS</b>, o que derruba o custo de infra para <b>'+BRL(u.custoInfraMes)+'/mês</b> por cliente<br>'+
+  '• Resultado antes de impostos/taxas: <b>'+BRL(u.brutoMes)+'/mês</b> por cliente; depois de impostos, taxa e inadimplência: <b>'+BRL(u.contribMes)+'/mês</b><br><br>'+
+  'Ajuste o campo <b>Plano — preço anual do cliente</b> para o seu preço real de venda e o modelo se resolve sozinho — o resto é consequência.'+
+  '</div></div>'+
+  '<h3>Recomendações de preço</h3>'+
+  '<div class="scroll"><table><thead><tr><th>Plano</th><th>Preço/ano</th><th>Preço/mês</th><th>Contribuição/mês</th><th>Margem</th><th>Para quem</th></tr></thead><tbody>'+
+  [3000,3600,4200,4800].map(p=>{
+    const rs=p/12, rsTot=rs+u.mix.rev/12;
+    const c=(rsTot)-(P.manutencao_anual/12+u.mix.cogs/12)-u.custoInfraMes-rsTot*u.varPct;
+    const quem = p===3000?'Cardápio básico, sem NFC ou com 1-2 placas':p===3600?'Plano atual, NFC completo':p===4200?'Cardápio + fita soldada + suporte prioritário':'Rede com múltiplas unidades';
+    return '<tr><td><b>'+(p===3600?'Plano atual':(p===3000?'Básico':(p===4200?'Pro':'Premium')))+'</b></td><td class="num">'+BRL0(p)+'</td><td class="num">'+BRL(rs)+'</td><td class="num '+SGN(c)+'">'+BRL(c)+'</td><td class="num">'+PCT(rsTot>0?c/rsTot*100:0)+'</td><td>'+quem+'</td></tr>';
+  }).join('')+'</tbody></table></div>'+
+  '<div class="callout" style="margin-top:12px"><h4>Preço mínimo viável</h4><div>Para cobrir os <b>'+BRL0(fixoMensal())+'/mês</b> de custo fixo, o plano precisa ser de <b>'+(precoMinimo(15)===null?'—':BRL0(precoMinimo(15))+'/ano')+'</b> com 15 clientes, <b>'+(precoMinimo(20)===null?'—':BRL0(precoMinimo(20))+'/ano')+'</b> com 20 clientes e <b>'+(precoMinimo(30)===null?'—':BRL0(precoMinimo(30))+'/ano')+'</b> com 30 clientes. Abaixo disso o negócio só existe se você não precisar do pró-labore — ou se o custo de manutenção cair.</div></div>'+
+  '<div class="callout warn" style="margin-top:14px"><h4>Atenção ao item deNFC</h4><div>Na sua tabela original a <b>Fita NFC</b> estava com "10" na coluna de venda e "970" de lucro — esses dois números não se encaixam em nenhum preço. A lógica de <b>lucro = venda − custo (R$ 30)</b> indica que o preço de venda seria <b>R$ 1.000</b> (1.000 − 30 = 970), provavelmente um erro de digitação do "1.000". Corrigi para R$ 1.000 aqui; se o valor real for outro, ajuste em <b>Premissas → Mix NFC</b>.</div></div>';
+}
+/* ============ GRÁFICOS ============ */
+let charts={};
+function renderCharts(){
+  if(typeof Chart==='undefined') return;
+  const u=unit(), mix=u.mix;
+  const ns=[]; for(let n=0;n<=30;n++) ns.push(n);
+  const be = breakEvenClientes();
+  Object.values(charts).forEach(c=>c.destroy()); charts={};
+  Chart.defaults.font.family = '"Segoe UI",Arial,sans-serif';
+  Chart.defaults.color = '#5b6b80';
+  charts.c1 = new Chart(document.getElementById('ch1'),{type:'line',data:{labels:ns.map(n=>n+' cli'),datasets:[
+    {label:'Lucro líquido / mês', data:ns.map(n=>lucroLiquidoMes(n)), borderColor:'#0f2744', backgroundColor:'rgba(15,39,68,.10)', fill:true, tension:.25, pointRadius:0, pointHoverRadius:5, borderWidth:2},
+    {label:'Contribuição (sem fixos)', data:ns.map(n=>n*u.contribMes), borderColor:'#127a3d', borderDash:[5,4], borderWidth:2, pointRadius:0, fill:false, tension:.25},
+    {label:'Break-even', data:ns.map(()=>0), borderColor:'#b42318', borderWidth:0, pointRadius:ns.map(n=>(be!==null && n===Math.ceil(be))?7:0), pointBackgroundColor:'#b42318', pointStyle:'crossRot'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,usePointStyle:true}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+BRL(c.parsed.y)}}},scales:{x:{title:{display:true,text:'clientes ativos'},grid:{display:false}},y:{title:{display:true,text:'R$ / mês'},grid:{color:'#eef2f7'},ticks:{callback:v=>BRL0(v)}}}}});
+  charts.c1.options.plugins.tooltip.callbacks.label = c=>c.dataset.label+': '+BRL(c.parsed.y);
+  charts.c2 = new Chart(document.getElementById('ch2'),{type:'doughnut',data:{labels:['Plano mensal','Setup (entrada)','Upsell NFC'],datasets:[{data:[u.planoMes*12,P.setup_preco,mix.rev],backgroundColor:['#0f2744','#1b3f6b','#127a3d'],borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,usePointStyle:true}},tooltip:{callbacks:{label:c=>c.label+': '+BRL(c.parsed)}}}}});
+  const f=fluxo(24);
+  charts.c3 = new Chart(document.getElementById('ch3'),{type:'bar',data:{labels:f.linhas.map(l=>'M'+l.mes),datasets:[
+    {label:'Caixa do mês', data:f.linhas.map(l=>l.caixa), backgroundColor:f.linhas.map(l=>l.caixa<0?'#f0b3ad':'#9fc4f5'), borderRadius:3, order:2},
+    {label:'Saldo acumulado', data:f.linhas.map(l=>l.saldo), type:'line', borderColor:'#0f2744', borderWidth:2.5, pointRadius:0, tension:.2, order:1, fill:false}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,usePointStyle:true}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+BRL(c.parsed.y)}}},scales:{x:{title:{display:true,text:'mês'},grid:{display:false},ticks:{maxTicksLimit:12}},y:{title:{display:true,text:'R$'},grid:{color:'#eef2f7'},ticks:{callback:v=>BRL0(v)}}}}});
+  Object.values(charts).forEach(c=>{c.options.plugins.legend.overlay=false; if(c.options.plugins.title) c.options.plugins.title.overlay=false;});
+}
+/* ============ OPERAÇÃO: DADOS REAIS DE CAMPO ============ */
+const OP_KEY='cardapio3d_operacao_v1';
+const STAGES=[['lead','Lead'],['proposta','Proposta enviada'],['negociacao','Negociação'],['ganho','Fechado'],['perdido','Perdido']];
+const STATUS=[['onboarding','Em onboarding'],['ativo','Ativo'],['inadimplente','Inadimplente'],['cancelado','Cancelado']];
+const CHECKS=[['briefing','Briefing feito'],['cardapio','Cardápio recebido'],['dominio','Domínio apontado'],['hosting','Hosting no ar'],['nfc','NFC instalado'],['treino','Treinamento do dono'],['cobranca','1ª cobrança emitida']];
+let OP={leads:[],clientes:[],tarefas:[]};
+function opSave(){ try{ localStorage.setItem(OP_KEY, JSON.stringify(OP)); }catch(e){} }
+function opLoad(){
+  try{
+    const raw=localStorage.getItem(OP_KEY);
+    if(raw){ const o=JSON.parse(raw);
+      OP={leads:(o.leads||[]), clientes:(o.clientes||[]), tarefas:(o.tarefas||[])};
+      OP.clientes.forEach(c=>{ if(!c.pago) c.pago={}; if(!c.check) c.check={}; if(c.venc===undefined) c.venc=10; });
+    }
+  }catch(e){}
+}
+function opId(){ return 'i'+Math.random().toString(36).slice(2,9); }
+function opE(s){ return String(s===null||s===undefined?'':s).replace(/&/g,'&#38;').replace(/</g,'&#60;').replace(/>/g,'&#62;').replace(/"/g,'&#34;'); }
+function opNum(v){ const n=parseFloat(v); return isFinite(n)?n:0; }
+function opMes(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function opISO(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function opStatusLabel(s){ const f=STATUS.filter(x=>x[0]===s)[0]; return f?f[1]:s; }
+function opStatusClass(s){ return s==='ativo'?'act':(s==='inadimplente'?'bad':(s==='cancelado'?'off':'onb')); }
+function opClientesAtivos(){ return OP.clientes.filter(c=>c.status==='ativo'||c.status==='inadimplente'); }
+function opMRR(){ return opClientesAtivos().reduce((s,c)=>s+opNum(c.plano)/12,0); }
+function opCheckPct(c){ if(!CHECKS.length) return 0; const done=CHECKS.filter(k=>c.check&&c.check[k[0]]).length; return Math.round(done/CHECKS.length*100); }
+/* --- ações --- */
+function opSubmitLead(e){ e.preventDefault();
+  const nome=document.getElementById('opLNome').value.trim();
+  if(!nome) return false;
+  OP.leads.push({id:opId(), nome:nome, cidade:document.getElementById('opLCidade').value.trim(),
+    contato:document.getElementById('opLContato').value.trim(), origem:document.getElementById('opLOrigem').value.trim(),
+    valor:opNum(document.getElementById('opLValor').value), estagio:document.getElementById('opLStage').value,
+    prox:document.getElementById('opLProx').value.trim(), prazo:document.getElementById('opLPrazo').value});
+  ['opLNome','opLCidade','opLContato','opLOrigem','opLProx'].forEach(i=>{ document.getElementById(i).value=''; });
+  opSave(); renderOp(); return false;
+}
+function opSetLead(id,k,v){ const l=OP.leads.filter(x=>x.id===id)[0]; if(l){ l[k]=v; opSave(); renderOp(); } }
+function opDelLead(id){ OP.leads=OP.leads.filter(l=>l.id!==id); opSave(); renderOp(); }
+function opSubmitClient(e){ e.preventDefault();
+  const nome=document.getElementById('opCNome').value.trim();
+  if(!nome) return false;
+  OP.clientes.push({id:opId(), nome:nome, cidade:document.getElementById('opCCidade').value.trim(),
+    contato:document.getElementById('opCContato').value.trim(), plano:opNum(document.getElementById('opCPlano').value)||P.plano_anual,
+    status:document.getElementById('opCStatus').value, inicio:document.getElementById('opCInicio').value,
+    venc:opNum(document.getElementById('opCVenc').value)||10, obs:document.getElementById('opCObs').value.trim(),
+    pago:{}, check:{}});
+  document.getElementById('opCNome').value='';
+  opSave(); renderOp(); return false;
+}
+function opSetCliente(id,k,v){ const c=OP.clientes.filter(x=>x.id===id)[0]; if(c){ c[k]=v; opSave(); renderOp(); } }
+function opDelCliente(id){ OP.clientes=OP.clientes.filter(c=>c.id!==id); opSave(); renderOp(); }
+function opTogglePago(id){ const c=OP.clientes.filter(x=>x.id===id)[0]; if(c){ const m=opMes(); if(!c.pago) c.pago={}; if(c.pago[m]) delete c.pago[m]; else c.pago[m]=true; opSave(); renderOp(); } }
+function opToggleCheck(id,k){ const c=OP.clientes.filter(x=>x.id===id)[0]; if(c){ if(!c.check) c.check={}; c.check[k]=!c.check[k]; opSave(); renderOp(); } }
+function opSubmitTask(e){ e.preventDefault();
+  const d=document.getElementById('opTDesc').value.trim();
+  if(!d) return false;
+  OP.tarefas.push({id:opId(), desc:d, cliente:document.getElementById('opTCliente').value,
+    prazo:document.getElementById('opTPrazo').value, feita:false});
+  document.getElementById('opTDesc').value='';
+  opSave(); renderOp(); return false;
+}
+function opToggleTask(id){ const t=OP.tarefas.filter(x=>x.id===id)[0]; if(t){ t.feita=!t.feita; opSave(); renderOp(); } }
+function opDelTask(id){ OP.tarefas=OP.tarefas.filter(t=>t.id!==id); opSave(); renderOp(); }
+function opPayAll(){ const m=opMes(); opClientesAtivos().forEach(c=>{ if(!c.pago) c.pago={}; c.pago[m]=true; }); opSave(); renderOp(); }
+/* --- sincronização com o modelo --- */
+function opRealCarteira(){ return OP.clientes.filter(c=>c.status==='ativo').length; }
+function opRealPlanoMedio(){ const l=opClientesAtivos(); if(!l.length) return null; return Math.round(l.reduce((s,c)=>s+opNum(c.plano),0)/l.length); }
+function opRitmoEntrada(){ /* clientes iniciados nos ultimos 90 dias / 3 meses */
+  const lim=new Date(); lim.setDate(lim.getDate()-90);
+  const n=OP.clientes.filter(c=>c.inicio && new Date(c.inicio+'T00:00:00')>=lim).length;
+  return n>0 ? Math.max(1,Math.round(n/3)) : null;
+}
+function opAplicarCarteira(){ P.carteira_inicial=opRealCarteira(); renderParams(); renderAll(); }
+function opAplicarPlano(){ const p=opRealPlanoMedio(); if(p){ P.plano_anual=p; renderParams(); renderAll(); } }
+function opAplicarRitmo(){ const r=opRitmoEntrada(); if(r){ P.novos_mes=r; renderParams(); renderAll(); } }
+/* --- backup --- */
+function opExport(){ const txt=JSON.stringify(OP,null,2); const blob=new Blob([txt],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cardapio3d-operacao.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
+function opImport(file){ const fr=new FileReader(); fr.onload=function(e){ try{ const o=JSON.parse(e.target.result); OP={leads:o.leads||[],clientes:o.clientes||[],tarefas:o.tarefas||[]}; opSave(); renderOp(); }catch(err){ alert('Arquivo inválido'); } }; fr.readAsText(file); }
+function opClear(){ if(confirm('Apagar leads, clientes e tarefas cadastrados?')){ OP={leads:[],clientes:[],tarefas:[]}; opSave(); renderOp(); } }
+function opDemo(){
+  const h=new Date();
+  const back=(m,d)=>{ const x=new Date(h.getFullYear(),h.getMonth()-m,Math.min(d,28)); return opISO(x); };
+  const fwd=(m,d)=>{ const x=new Date(h.getFullYear(),h.getMonth()+m,Math.min(d,28)); return opISO(x); };
+  const L=(nome,cidade,contato,origem,valor,estagio,prox,prazo)=>({id:opId(),nome:nome,cidade:cidade,contato:contato,origem:origem,valor:valor,estagio:estagio,prox:prox,prazo:prazo});
+  const C=(nome,cidade,contato,plano,status,inicio,check,pago,obs)=>({id:opId(),nome:nome,cidade:cidade,contato:contato,plano:plano,status:status,inicio:inicio,venc:10,obs:obs,pago:pago,check:check});
+  const ck=(n)=>{ const o={}; for(let i=0;i<n;i++) o[CHECKS[i][0]]=true; return o; };
+  const pg=(b)=>{ const o={}; if(b) o[opMes()]=true; return o; };
+  OP.leads=[
+    L('Bistrô do Porto','Santos/SP','Ana — 11 9 9000-0001','Indicação',3600,'negociacao','Enviar proposta com 3 planos',fwd(0,6)),
+    L('Pizzaria Bella','São Vicente/SP','Carlos — 11 9 9000-0002','Instagram',3600,'proposta','Ligar para feedback da proposta',fwd(0,3)),
+    L('Café Especial','São Paulo/SP','Rita — 11 9 9000-0003','Google',4200,'negociacao','Teste com cardápio de 20 itens',fwd(0,9)),
+    L('Bar do Porto','Santos/SP','Duda — 11 9 9000-0004','Indicação',3000,'proposta','Enviar opção básica',fwd(1,2)),
+    L('Restaurante Vista','Guarujá/SP','Beto — 11 9 9000-0005','Porta a porta',3600,'lead','Primeiro contato por WhatsApp',fwd(0,2)),
+    L('Adega São Jorge','São Paulo/SP','Lia — 11 9 9000-0006','Indicação',3600,'ganho','Virou cliente em onboarding',back(0,12)),
+    L('Marmita Fit','Santos/SP','Tiago — 11 9 9000-0007','Instagram',3000,'lead','Mandar cardápio de exemplo',fwd(0,11)),
+    L('Casa de Pasto','São Vicente/SP','Nina — 11 9 9000-0008','Porta a porta',3600,'perdido','Caiu no preço — sem retorno',back(1,20))
+  ];
+  OP.clientes=[
+    C('Cantinho do Sabor','Santos/SP','Marcos — 11 9 9000-0011',3600,'ativo',back(4,10),ck(7),pg(true),'Renovou no pacote com 8 placas'),
+    C('Maré Alta','São Vicente/SP','Joana — 11 9 9000-0012',3600,'ativo',back(3,6),ck(7),pg(true),'Pede fita soldada a cada 6 meses'),
+    C('Café do Porto','São Paulo/SP','Rafa — 11 9 9000-0013',4200,'ativo',back(2,12),ck(5),pg(true),'Rede com 2 unidades'),
+    C('Esquina do Meat','Guarujá/SP','Caio — 11 9 9000-0014',3600,'onboarding',back(0,5),ck(3),pg(false),'Treinamento marcado para semana que vem'),
+    C('Villa Verde','São Paulo/SP','Sara — 11 9 9000-0015',3000,'inadimplente',back(6,8),ck(7),pg(false),'Atrasou 2 mensalidades — cobrar'),
+    C('Doce Sal','Santos/SP','Iris — 11 9 9000-0016',3600,'ativo',back(1,12),ck(7),pg(true),'')
+  ];
+  OP.tarefas=[
+    {id:opId(),desc:'Cobrar mensalidade vencida — Villa Verde',cliente:'Villa Verde',prazo:fwd(0,1),feita:false},
+    {id:opId(),desc:'Enviar NF do setup — Maré Alta',cliente:'Maré Alta',prazo:fwd(0,2),feita:false},
+    {id:opId(),desc:'Agendar treinamento — Esquina do Meat',cliente:'Esquina do Meat',prazo:fwd(0,3),feita:false},
+    {id:opId(),desc:'Cotar 10 placas NFC — Cantinho do Sabor',cliente:'Cantinho do Sabor',prazo:fwd(0,5),feita:false},
+    {id:opId(),desc:'Responder dúvida sobre plano anual — Bistrô do Porto',cliente:'',prazo:fwd(0,1),feita:false},
+    {id:opId(),desc:'Revisar tabela de leads antigos',cliente:'',prazo:fwd(0,8),feita:true}
+  ];
+  opSave(); renderOp();
+}
+/* --- renderizadores --- */
+function renderOp(){ renderOpForms(); renderOpKpis(); renderFunil(); renderClientes(); renderOnboard(); renderCobranca(); renderTarefas(); renderSync(); }
+function renderOpForms(){
+  const ss=document.getElementById('opCStatus');
+  if(ss && ss.options.length===0) ss.innerHTML=STATUS.map(s=>'<option value="'+s[0]+'">'+s[1]+'</option>').join('');
+  const iv=document.getElementById('opCInicio');
+  if(iv && !iv.value) iv.value=opISO(new Date());
+  const pl=document.getElementById('opCPlano');
+  if(pl && !pl.value) pl.value=P.plano_anual;
+}
+function renderOpKpis(){
+  const todos=OP.clientes;
+  const ativos=todos.filter(c=>c.status==='ativo').length;
+  const onb=todos.filter(c=>c.status==='onboarding').length;
+  const bad=todos.filter(c=>c.status==='inadimplente').length;
+  const mrr=opMRR();
+  const be=breakEvenClientes();
+  const beN=be===null?null:Math.ceil(be);
+  const leads=OP.leads.length, ganhos=OP.leads.filter(l=>l.estagio==='ganho').length;
+  const conv=leads>0?Math.round(ganhos/leads*100):null;
+  const qtdAtivos=ativos+bad;
+  const ticket=qtdAtivos>0?mrr/qtdAtivos:null;
+  const previsto=opClientesAtivos().reduce((s,c)=>s+opNum(c.plano)/12,0);
+  const recebido=todos.filter(c=>c.status==='ativo').reduce((s,c)=>s+opNum(c.plano)/12,0);
+  const pendente=previsto-recebido;
+  const baseOnb=todos.filter(c=>c.status==='onboarding'||c.status==='ativo');
+  const onbPct=baseOnb.length>0?Math.round(baseOnb.reduce((s,c)=>s+opCheckPct(c),0)/baseOnb.length):null;
+  const pipe=OP.leads.filter(l=>l.estagio!=='ganho'&&l.estagio!=='perdido').reduce((s,l)=>s+opNum(l.valor),0);
+  const items=[
+    {l:'Clientes ativos', v:String(ativos), f:onb+' em onboarding · '+bad+' inadimplente'},
+    {l:'MRR real', v:BRL(mrr), f:ticket!==null?('ticket médio '+BRL(ticket)+'/mês'):'sem cliente ativo ainda'},
+    {l:'Break-even do modelo', v:beN===null?'—':(beN+' cli'), f:beN===null?'sem equilíbrio com as premissas atuais':(ativos>=beN?'já atingido — operação paga o fixo':('faltam '+(beN-ativos)+' clientes'))},
+    {l:'Conversão do funil', v:conv===null?'—':(conv+'%'), f:ganhos+' fechados de '+leads+' leads'},
+    {l:'A receber no mês', v:BRL(previsto), f:pendente>0?(BRL(pendente)+' pendentes'):'tudo recebido', c:pendente>0?'neg':'pos'},
+    {l:'Pipeline em aberto', v:BRL(pipe), f:OP.leads.filter(l=>l.estagio!=='ganho'&&l.estagio!=='perdido').length+' leads sem definir'},
+    {l:'Onboarding concluído', v:onbPct===null?'—':(onbPct+'%'), f:'média dos checklists de entrada'},
+    {l:'Setup a faturar', v:BRL(todos.filter(c=>c.status==='onboarding').length*P.setup_preco), f:todos.filter(c=>c.status==='onboarding').length+' clientes entrando'}
+  ];
+  document.getElementById('opKpis').innerHTML=items.map(i=>'<div class="kpi"><div class="lbl">'+i.l+'</div><div class="val '+(i.c||'')+'">'+i.v+'</div><div class="foot">'+i.f+'</div></div>').join('');
+}
+function renderFunil(){
+  const sel=document.getElementById('opLStage');
+  if(sel && sel.options.length===0){ sel.innerHTML=STAGES.map(s=>'<option value="'+s[0]+'">'+s[1]+'</option>').join(''); }
+  const st=STAGES.map(s=>[s[1], OP.leads.filter(l=>l.estagio===s[0]).length]);
+  const max=Math.max(1, Math.max.apply(null, st.map(s=>s[1])));
+  let bars='<div class="funil">';
+  st.forEach(s=>{ bars+='<div class="fbar"><div class="fl">'+s[0]+'</div><div class="bar"><i style="width:'+Math.round(s[1]/max*100)+'%"></i></div><div class="fn">'+s[1]+'</div></div>'; });
+  bars+='</div>';
+  document.getElementById('opFunilBars').innerHTML=bars;
+  let rows='<thead><tr><th>Restaurante</th><th>Contato</th><th>Origem</th><th>Valor/ano</th><th>Estágio</th><th>Próximo passo</th><th>Prazo</th><th></th></tr></thead><tbody>';
+  OP.leads.forEach(l=>{
+    rows+='<tr><td><b>'+opE(l.nome)+'</b>'+(l.cidade?'<span class="mini"> · '+opE(l.cidade)+'</span>':'')+'</td>'+
+      '<td class="mini">'+opE(l.contato)+'</td><td class="mini">'+opE(l.origem)+'</td>'+
+      '<td class="num">'+BRL0(l.valor)+'</td>'+
+      '<td><select class="sel" onchange="opSetLead(\''+l.id+'\',\'estagio\',this.value)">'+STAGES.map(s=>'<option value="'+s[0]+'"'+(l.estagio===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></td>'+
+      '<td><input class="txt" value="'+opE(l.prox)+'" onchange="opSetLead(\''+l.id+'\',\'prox\',this.value)"></td>'+
+      '<td><input class="txt" type="date" value="'+opE(l.prazo)+'" onchange="opSetLead(\''+l.id+'\',\'prazo\',this.value)"></td>'+
+      '<td><button class="mini-btn" onclick="opDelLead(\''+l.id+'\')">remover</button></td></tr>';
+  });
+  if(!OP.leads.length) rows+='<tr><td colspan="8" class="mini" style="text-align:center;padding:18px">Nenhum lead ainda — use o formulário acima.</td></tr>';
+  rows+='</tbody>';
+  document.getElementById('opLeads').innerHTML=rows;
+}
+function renderClientes(){
+  let rows='<thead><tr><th>Cliente</th><th>Contato</th><th>Plano/ano</th><th>Status</th><th>Início</th><th>Mensalidade</th><th>Pago</th><th>Onboarding</th><th>Obs</th><th></th></tr></thead><tbody>';
+  OP.clientes.forEach(c=>{
+    const pct=opCheckPct(c);
+    rows+='<tr><td><b>'+opE(c.nome)+'</b>'+(c.cidade?'<span class="mini"> · '+opE(c.cidade)+'</span>':'')+'</td>'+
+      '<td class="mini">'+opE(c.contato)+'</td>'+
+      '<td><input class="txt num" type="number" value="'+opE(c.plano)+'" onchange="opSetCliente(\''+c.id+'\',\'plano\',opNum(this.value))"></td>'+
+      '<td><select class="sel" onchange="opSetCliente(\''+c.id+'\',\'status\',this.value)">'+STATUS.map(s=>'<option value="'+s[0]+'"'+(c.status===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></td>'+
+      '<td><input class="txt" type="date" value="'+opE(c.inicio)+'" onchange="opSetCliente(\''+c.id+'\',\'inicio\',this.value)"></td>'+
+      '<td class="num">'+BRL(opNum(c.plano)/12)+'</td>'+
+      '<td class="num"><input type="checkbox" '+(c.pago&&c.pago[opMes()]?'checked':'')+' onchange="opTogglePago(\''+c.id+'\')"></td>'+
+      '<td class="num"><div class="barwrap"><div class="bar"><i style="width:'+pct+'%"></i></div><span class="mini">'+pct+'%</span></div></td>'+
+      '<td class="mini">'+opE(c.obs)+'</td>'+
+      '<td><button class="mini-btn" onclick="opDelCliente(\''+c.id+'\')">remover</button></td></tr>';
+  });
+  if(!OP.clientes.length) rows+='<tr><td colspan="10" class="mini" style="text-align:center;padding:18px">Nenhum cliente cadastrado — use o formulário acima.</td></tr>';
+  rows+='</tbody>';
+  document.getElementById('opClients').innerHTML=rows;
+  CSV.opClientes=[['Cliente','Cidade','Contato','Plano/ano','Mensalidade','Status','Inicio','Pago no mes','Onboarding %','Obs'],
+    ...OP.clientes.map(c=>[c.nome,c.cidade,c.contato,opNum(c.plano),Math.round(opNum(c.plano)/12*100)/100,opStatusLabel(c.status),c.inicio,(c.pago&&c.pago[opMes()])?'Sim':'Nao',opCheckPct(c),c.obs])];
+}
+function renderOnboard(){
+  const list=OP.clientes.filter(c=>c.status!=='cancelado');
+  let h='';
+  if(!list.length) h='<p class="mini">Nenhum cliente em onboarding. Cadastre um cliente com status “Em onboarding” para aparecer aqui.</p>';
+  list.forEach(c=>{
+    h+='<div class="ob"><div class="obh"><b>'+opE(c.nome)+'</b>'+
+      '<span class="pill '+opStatusClass(c.status)+'">'+opStatusLabel(c.status)+'</span>'+
+      '<span class="mini">'+opCheckPct(c)+'% concluído</span>'+
+      '<span class="mini"> · plano '+BRL0(opNum(c.plano))+'/ano</span></div><div class="obg">';
+    CHECKS.forEach(k=>{
+      const on=c.check&&c.check[k[0]];
+      h+='<label class="chk"><input type="checkbox" '+(on?'checked':'')+' onchange="opToggleCheck(\''+c.id+'\',\''+k[0]+'\')">'+k[1]+'</label>';
+    });
+    h+='</div></div>';
+  });
+  document.getElementById('opOnboard').innerHTML=h;
+}
+function renderCobranca(){
+  const list=opClientesAtivos();
+  let rows='<thead><tr><th>Cliente</th><th>Plano/ano</th><th>Mensalidade</th><th>Vence dia</th><th>Recebido</th></tr></thead><tbody>';
+  list.forEach(c=>{
+    const pago=c.pago&&c.pago[opMes()];
+    rows+='<tr'+(pago?'':' class="due"')+'><td><b>'+opE(c.nome)+'</b></td>'+
+      '<td class="num">'+BRL0(opNum(c.plano))+'</td>'+
+      '<td class="num">'+BRL(opNum(c.plano)/12)+'</td>'+
+      '<td class="num"><input class="txt num vence" type="number" min="1" max="28" value="'+opE(c.venc===undefined?10:c.venc)+'" onchange="opSetCliente(\''+c.id+'\',\'venc\',opNum(this.value))"></td>'+
+      '<td class="num"><input type="checkbox" '+(pago?'checked':'')+' onchange="opTogglePago(\''+c.id+'\')"></td></tr>';
+  });
+  if(!list.length) rows+='<tr><td colspan="5" class="mini" style="text-align:center;padding:18px">Nenhum cliente ativo para cobrar.</td></tr>';
+  rows+='</tbody>';
+  document.getElementById('opCobranca').innerHTML=rows;
+  const previsto=list.reduce((s,c)=>s+opNum(c.plano)/12,0);
+  const recebido=list.filter(c=>c.pago&&c.pago[opMes()]).reduce((s,c)=>s+opNum(c.plano)/12,0);
+  const aCobrar=list.filter(c=>!(c.pago&&c.pago[opMes()])).length;
+  document.getElementById('opCobTotais').innerHTML=
+    '<div class="kpis" style="margin:0">'+
+    '<div class="kpi"><div class="lbl">Previsto</div><div class="val">'+BRL(previsto)+'</div><div class="foot">mensalidades de '+list.length+' clientes</div></div>'+
+    '<div class="kpi"><div class="lbl">Recebido</div><div class="val pos">'+BRL(recebido)+'</div><div class="foot">mês de referência: '+opMes()+'</div></div>'+
+    '<div class="kpi"><div class="lbl">A cobrar</div><div class="val '+(previsto-recebido>0?'neg':'')+'">'+BRL(previsto-recebido)+'</div><div class="foot">'+aCobrar+' cliente(s) pendente(s)</div></div>'+
+    '</div>';
+}
+function renderTarefas(){
+  const sel=document.getElementById('opTCliente');
+  if(sel){
+    const cur=sel.value;
+    sel.innerHTML='<option value="">— sem cliente —</option>'+OP.clientes.map(c=>'<option value="'+opE(c.nome)+'">'+opE(c.nome)+'</option>').join('');
+    sel.value=cur;
+  }
+  const hoje=opISO(new Date());
+  const pend=OP.tarefas.filter(t=>!t.feita), feitas=OP.tarefas.filter(t=>t.feita);
+  let h='';
+  if(!OP.tarefas.length) h='<p class="mini" style="margin-top:12px">Nenhuma tarefa — o que precisa ser feito essa semana?</p>';
+  [].concat(pend,feitas).forEach(t=>{
+    const atras=!t.feita && t.prazo && t.prazo<hoje;
+    h+='<div class="todo'+(t.feita?' done':'')+'"><input type="checkbox" '+(t.feita?'checked':'')+' onchange="opToggleTask(\''+t.id+'\')" style="margin-top:2px">'+
+      '<div class="tx"><b>'+opE(t.desc)+'</b><small>'+(t.cliente?opE(t.cliente)+' · ':'')+(t.prazo?('prazo '+opE(t.prazo)):'sem prazo')+(atras?' · ATRASADA':'')+'</small></div>'+
+      '<button class="mini-btn" onclick="opDelTask(\''+t.id+'\')">remover</button></div>';
+  });
+  document.getElementById('opTasks').innerHTML=h;
+}
+function renderSync(){
+  const ativos=opRealCarteira();
+  const be=breakEvenClientes();
+  const beN=be===null?null:Math.ceil(be);
+  const planoMedio=opRealPlanoMedio();
+  const ritmo=opRitmoEntrada();
+  const mrrReal=opMRR();
+  const mrrModelo=P.carteira_inicial*P.plano_anual/12;
+  let h='<div class="kpis" style="margin:0">'+
+    '<div class="kpi"><div class="lbl">Carteira</div><div class="val">'+ativos+' <span class="mini">real</span> vs '+P.carteira_inicial+' <span class="mini">modelo</span></div><div class="foot">clientes ativos cadastrados</div></div>'+
+    '<div class="kpi"><div class="lbl">MRR</div><div class="val">'+BRL(mrrReal)+'</div><div class="foot">modelo assume '+BRL(mrrModelo)+'</div></div>'+
+    '<div class="kpi"><div class="lbl">Plano médio real</div><div class="val">'+(planoMedio===null?'—':BRL0(planoMedio))+'</div><div class="foot">modelo assume '+BRL0(P.plano_anual)+'/ano</div></div>'+
+    '<div class="kpi"><div class="lbl">Break-even</div><div class="val">'+(beN===null?'—':beN+' cli')+'</div><div class="foot">'+(beN===null?'sem equilíbrio com as premissas atuais':(ativos>=beN?'já atingido pela operação':('faltam '+(beN-ativos)+' clientes ativos')))+'</div></div>'+
+    '</div>';
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
+    '<button class="btn primary" onclick="opAplicarCarteira()">Usar carteira real no modelo</button>'+
+    '<button class="btn" onclick="opAplicarPlano()">Usar plano médio real</button>'+
+    '<button class="btn" onclick="opAplicarRitmo()">Usar ritmo real de entrada</button>'+
+    '</div>';
+  h+='<div class="callout" style="margin-top:12px"><h4>Como usar</h4><div>'+
+    'Cada botão sobrescreve a premissa correspondente na aba <b>Premissas</b> com o número que veio da operação real: '+
+    'carteira inicial ('+ativos+' ativos), plano anual ('+(planoMedio===null?'—':BRL0(planoMedio))+') e ritmo de entrada ('+(ritmo===null?'—':ritmo+' novos/mês')+'). '+
+    'A mudança vale para o cenário que estiver selecionado e é temporária — troque de cenário ou recarregue a página para voltar ao padrão. '+
+    'Quando o modelo estiver calibrado com os números reais, os KPIs do <b>Painel</b> passam a descrever a sua operação, não uma estimativa.'+
+    '</div></div>';
+  document.getElementById('opSync').innerHTML=h;
+}
+/* ============ ORQUESTRAÇÃO ============ */
+function renderAll(){ renderKPIs(); renderUnit(); renderCen(); renderFlux(); renderNfc(); renderSens(); renderGuia(); renderDiag(); renderOp(); if(document.getElementById('painel').classList.contains('on')) renderCharts(); }
+function applyScenario(s){
+  SCENARIO=s; P=Object.assign({},BASE,SCEN[s]||{});
+  renderParams(); renderAll();
+}
+document.getElementById('scenarios').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-s]'); if(!b) return;
+  document.querySelectorAll('#scenarios button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); applyScenario(b.dataset.s);
+});
+document.getElementById('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-t]'); if(!b) return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById(b.dataset.t).classList.add('on');
+  if(b.dataset.t==='painel') renderCharts();
+  if(b.dataset.t==='operacao') renderOp();
+});
+document.getElementById('resetBtn').addEventListener('click',()=>applyScenario(SCENARIO));
+document.getElementById('csvPrem').addEventListener('click',()=>{
+  const rows=[['Grupo','Parâmetro','Valor']];
+  CFG.grupos.forEach(g=>g.linha.forEach(f=>rows.push([g.titulo,f.l,P[f.k]])));
+  downloadCSV('premissas.csv',rows);
+});
+document.getElementById('csvUnit').addEventListener('click',()=>downloadCSV('p-l-por-cliente.csv',CSV.unit));
+document.getElementById('csvCen').addEventListener('click',()=>downloadCSV('cenario-n-clientes.csv',CSV.cen));
+document.getElementById('csvFlux').addEventListener('click',()=>downloadCSV('fluxo-de-caixa-24m.csv',CSV.flux));
+document.getElementById('csvNfc').addEventListener('click',()=>downloadCSV('nfc.csv',CSV.nfc));
+document.getElementById('csvSens').addEventListener('click',()=>downloadCSV('sensibilidade-ltv-cac.csv',CSV.sens1));
+/* --- botões da aba Operação --- */
+document.getElementById('opDemo').addEventListener('click',opDemo);
+document.getElementById('opExport').addEventListener('click',opExport);
+document.getElementById('opClear').addEventListener('click',opClear);
+document.getElementById('opImport').addEventListener('click',()=>document.getElementById('opFile').click());
+document.getElementById('opFile').addEventListener('change',e=>{ if(e.target.files && e.target.files[0]) opImport(e.target.files[0]); });
+document.getElementById('opPayAll').addEventListener('click',opPayAll);
+document.getElementById('csvOpClientes').addEventListener('click',()=>downloadCSV('carteira-clientes.csv',CSV.opClientes||[['Cliente']]));
+opLoad();
+renderParams(); renderAll();
+window.addEventListener('resize',()=>{ if(document.getElementById('painel').classList.contains('on')) renderCharts(); });
+</script>
+</body>
+</html>
